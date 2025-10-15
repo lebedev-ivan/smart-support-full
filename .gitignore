@@ -1,0 +1,29 @@
+## .NET ##
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/*.tmp
+
+## Python ##
+**/__pycache__/
+**/*.pyc
+**/.python-version
+**/venv/
+**/env/
+
+## Docker ##
+.dockerignore
+
+## OS ##
+.DS_Store
+Thumbs.db
+
+## Logs ##
+*.log
+logs/
+
+## Environment ##
+.env
+.env.local
+appsettings.Development.json

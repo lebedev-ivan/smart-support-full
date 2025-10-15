@@ -1,0 +1,1641 @@
+﻿<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Smart Support - Интеллектуальная система поддержки</title>
+    <style>
+        :root {
+            /* Светлая тема */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --border-light: #f1f5f9;
+            /* Акценты */
+            --accent-primary: #6366f1;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #3b82f6;
+            /* Градиенты */
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-success: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            /* Тени */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: var(--text-primary);
+            background: var(--bg-primary);
+            line-height: 1.6;
+        }
+
+        .app {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Хедер */
+        .header {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 20px 24px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .logo-mark {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            font-size: 20px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .logo-text h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 2px;
+        }
+
+        .logo-text .subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 24px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Layout */
+        .layout {
+            display: grid;
+            grid-template-columns: 340px 1fr 480px;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel {
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: box-shadow 0.3s;
+        }
+
+            .panel:hover {
+                box-shadow: var(--shadow-md);
+            }
+
+        .panel-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .panel-badge {
+            background: var(--accent-primary);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .panel-content {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Левая панель - Тикеты */
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+            .search-box input {
+                width: 100%;
+                padding: 12px 16px 12px 40px;
+                border-radius: 12px;
+                border: 2px solid var(--border);
+                background: var(--bg-tertiary);
+                color: var(--text-primary);
+                font-size: 14px;
+                transition: all 0.3s;
+            }
+
+                .search-box input:focus {
+                    outline: none;
+                    border-color: var(--accent-primary);
+                    background: var(--bg-secondary);
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                }
+
+            .search-box::before {
+                content: '🔍';
+                position: absolute;
+                left: 14px;
+                top: 50%;
+                transform: translateY(-50%);
+                font-size: 16px;
+            }
+
+        .tickets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .ticket {
+            padding: 16px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+            .ticket:hover {
+                border-color: var(--accent-primary);
+                background: var(--bg-secondary);
+                transform: translateX(4px);
+                box-shadow: var(--shadow-md);
+            }
+
+            .ticket.active {
+                background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+                border-color: var(--accent-primary);
+                box-shadow: var(--shadow-md);
+            }
+
+        .ticket-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .ticket-id {
+            font-weight: 700;
+            color: var(--accent-primary);
+            font-size: 14px;
+        }
+
+        .ticket-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .ticket-preview {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ticket-status {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Центральная панель - Чат */
+        .chat-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--border);
+            background: var(--bg-tertiary);
+        }
+
+        .chat-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .chat-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: linear-gradient(to bottom, var(--bg-tertiary), var(--bg-secondary));
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 14px 18px;
+            border-radius: 16px;
+            animation: messageSlide 0.3s ease-out;
+            position: relative;
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            align-self: flex-start;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .message.operator {
+            align-self: flex-end;
+            background: var(--gradient-primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 6px;
+            display: block;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .reply-area {
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+        }
+
+            .reply-area textarea {
+                width: 100%;
+                min-height: 100px;
+                padding: 14px;
+                border-radius: 12px;
+                border: 2px solid var(--border);
+                background: var(--bg-tertiary);
+                color: var(--text-primary);
+                resize: vertical;
+                font-family: inherit;
+                font-size: 14px;
+                transition: all 0.3s;
+            }
+
+                .reply-area textarea:focus {
+                    outline: none;
+                    border-color: var(--accent-primary);
+                    background: var(--bg-secondary);
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                }
+
+        .reply-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 12px;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+            .btn:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+            .btn:active {
+                transform: translateY(0);
+            }
+
+        .btn-secondary {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+            border: 2px solid var(--border);
+        }
+
+            .btn-secondary:hover {
+                background: var(--bg-secondary);
+                border-color: var(--accent-primary);
+            }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+            flex: 1;
+        }
+
+            .btn-primary:hover {
+                box-shadow: var(--shadow-lg);
+            }
+
+        /* Правая панель - Smart Support */
+        .match-indicator {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .match-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .match-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .match-score {
+            font-size: 24px;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .match-bar {
+            height: 8px;
+            background: var(--border-light);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .match-progress {
+            height: 100%;
+            border-radius: 8px;
+            transition: width 0.6s ease-out;
+            position: relative;
+            overflow: hidden;
+        }
+
+            .match-progress.high {
+                background: var(--gradient-success);
+            }
+
+            .match-progress.medium {
+                background: var(--gradient-warning);
+            }
+
+            .match-progress.low {
+                background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            }
+
+        .match-description {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        .classification-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.05), rgba(139, 92, 246, 0.05));
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .classification-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+            .classification-item:last-child {
+                margin-bottom: 0;
+            }
+
+        .classification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .classification-text {
+            flex: 1;
+        }
+
+        .classification-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .classification-value {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .template-card {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+            .template-card.ai-generated {
+                background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(99, 102, 241, 0.05));
+                border-color: var(--accent-secondary);
+            }
+
+        .template-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border-light);
+        }
+
+        .template-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+            .template-badge.db {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+            }
+
+            .template-badge.ai {
+                background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+                color: white;
+            }
+
+        .template-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .template-content {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .dual-choice {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .choice-card {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+            .choice-card:hover {
+                border-color: var(--accent-primary);
+                background: rgba(99, 102, 241, 0.03);
+                transform: translateX(4px);
+            }
+
+            .choice-card.selected {
+                border-color: var(--accent-primary);
+                background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+                box-shadow: var(--shadow-md);
+            }
+
+                .choice-card.selected::after {
+                    content: '✓';
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--gradient-primary);
+                    color: white;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 700;
+                    font-size: 14px;
+                }
+
+        .feedback-section {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .feedback-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: #92400e;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .feedback-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+            .feedback-btn.helpful {
+                background: white;
+                color: #047857;
+                border-color: #d1fae5;
+            }
+
+                .feedback-btn.helpful:hover {
+                    background: #d1fae5;
+                    border-color: #10b981;
+                    transform: translateY(-2px);
+                    box-shadow: var(--shadow-md);
+                }
+
+            .feedback-btn.not-helpful {
+                background: white;
+                color: #b91c1c;
+                border-color: #fecaca;
+            }
+
+                .feedback-btn.not-helpful:hover {
+                    background: #fecaca;
+                    border-color: #ef4444;
+                    transform: translateY(-2px);
+                    box-shadow: var(--shadow-md);
+                }
+
+        .add-to-db-section {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border: 2px solid #3b82f6;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .add-to-db-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: #1e40af;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .add-to-db-text {
+            font-size: 12px;
+            color: #1e3a8a;
+            margin-bottom: 16px;
+            line-height: 1.5;
+        }
+
+        .btn-add-db {
+            width: 100%;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+        }
+
+            .btn-add-db:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+            }
+
+        /* Toast уведомления */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: white;
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: 2px solid var(--border);
+            box-shadow: var(--shadow-xl);
+            z-index: 1000;
+            animation: toastSlide 0.3s ease-out;
+            max-width: 400px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        @keyframes toastSlide {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .toast.success {
+            border-color: var(--success);
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .toast.info {
+            border-color: var(--info);
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        }
+
+        .toast-icon {
+            font-size: 24px;
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 700;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+
+        .toast-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Адаптивность */
+        @media (max-width: 1400px) {
+            .layout {
+                grid-template-columns: 300px 1fr 400px;
+            }
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                min-height: 400px;
+            }
+
+            .header-stats {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 16px;
+            }
+
+            .logo-text h1 {
+                font-size: 18px;
+            }
+
+            .panel-content {
+                padding: 16px;
+            }
+        }
+
+        /* Скроллбары */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 8px;
+        }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--text-muted);
+            }
+
+        /* Загрузка */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .answers-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding-right: 8px;
+            margin-bottom: 20px;
+        }
+
+        .answer-card {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+            .answer-card:hover {
+                border-color: var(--accent-primary);
+                background: rgba(99, 102, 241, 0.03);
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-md);
+            }
+
+            .answer-card.selected {
+                border-color: var(--accent-primary);
+                background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.05));
+                box-shadow: var(--shadow-md);
+            }
+
+                .answer-card.selected::after {
+                    content: '✓';
+                    position: absolute;
+                    top: 12px;
+                    right: 12px;
+                    width: 24px;
+                    height: 24px;
+                    background: var(--gradient-primary);
+                    color: white;
+                    border-radius: 50%;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 700;
+                    font-size: 14px;
+                }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .answer-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+            .answer-badge.db-original {
+                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                color: white;
+            }
+
+            .answer-badge.ai-refined {
+                background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+                color: white;
+            }
+
+            .answer-badge.ai-generated {
+                background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+                color: white;
+            }
+
+        .answer-source {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .answer-content {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            white-space: pre-line;
+        }
+
+        .answer-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .answer-similarity {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .answer-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 11px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+            .btn-small:hover {
+                background: var(--accent-primary);
+                color: white;
+                border-color: var(--accent-primary);
+            }
+
+        .scroll-hint {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Адаптивность для контейнера ответов */
+        @media (max-height: 800px) {
+            .answers-container {
+                max-height: 300px;
+            }
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Хедер -->
+        <div class="header">
+            <div class="logo">
+                <div class="logo-mark">SS</div>
+                <div class="logo-text">
+                    <h1>Smart Support</h1>
+                    <div class="subtitle">Интеллектуальная система технической поддержки</div>
+                </div>
+            </div>
+            <div class="header-stats">
+                <div class="stat">
+                    <div class="stat-value" id="totalTickets">12</div>
+                    <div class="stat-label">Обращений</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">87%</div>
+                    <div class="stat-label">Точность AI</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">2.3м</div>
+                    <div class="stat-label">Ср. время</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="layout">
+            <!-- Левая панель: Тикеты -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        📥 Входящие обращения
+                        <span class="panel-badge" id="ticketCount">3</span>
+                    </div>
+                </div>
+                <div class="panel-content">
+                    <div class="search-box">
+                        <input type="text" id="ticketSearch" placeholder="Поиск по обращениям...">
+                    </div>
+                    <div class="tickets-list" id="ticketsList">
+                        <!-- Тикеты загружаются динамически -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Центральная панель: Чат -->
+            <div class="panel">
+                <div class="chat-header">
+                    <div class="chat-title" id="chatTitle">Выберите обращение</div>
+                    <div class="chat-subtitle" id="chatSubtitle">Для начала работы выберите обращение из списка слева</div>
+                </div>
+                <div class="chat-messages" id="chatMessages">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">💬</div>
+                        <div class="empty-state-text">Выберите обращение для начала работы</div>
+                    </div>
+                </div>
+                <div class="reply-area">
+                    <textarea id="replyArea" placeholder="Введите ответ клиенту..."></textarea>
+                    <div class="reply-actions">
+                        <button class="btn btn-secondary" id="insertTemplate">
+                            📋 Вставить шаблон
+                        </button>
+                        <button class="btn btn-primary" id="sendReply">
+                            ✉️ Отправить ответ
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Правая панель: Smart Support -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">🤖 Smart Support</div>
+                </div>
+                <div class="panel-content" id="smartSupport">
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🎯</div>
+                        <div class="empty-state-text">Выберите обращение для получения рекомендаций AI</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== ДАННЫЕ ====================
+
+        const API_BASE = 'http://localhost:5000/api';
+
+        const validationTickets = [
+            {
+                id: 'REQ-2401',
+                ts: '18:10',
+                date: '15.01.2024',
+                text: 'Здравствуйте, моя карта вдруг не работает при оплате в магазине — пишет отказ транзакции. Что делать?'
+            },
+            {
+                id: 'REQ-2402',
+                ts: '18:12',
+                date: '15.01.2024',
+                text: 'Я перевел деньги не на тот счёт, можно ли вернуть перевод? Это было сегодня утром.'
+            },
+            {
+                id: 'REQ-2403',
+                ts: '18:14',
+                date: '15.01.2024',
+                text: 'Не могу войти в интернет-банк, не приходит код подтверждения по смс. Пробовал несколько раз.'
+            }
+        ];
+
+        // ==================== СОСТОЯНИЕ ====================
+
+        let currentTicketIndex = null;
+        let currentAnalysis = null;
+
+        // ==================== ЭЛЕМЕНТЫ UI ====================
+
+        const ticketsList = document.getElementById('ticketsList');
+        const chatMessages = document.getElementById('chatMessages');
+        const chatTitle = document.getElementById('chatTitle');
+        const chatSubtitle = document.getElementById('chatSubtitle');
+        const smartSupport = document.getElementById('smartSupport');
+        const replyArea = document.getElementById('replyArea');
+        const ticketSearch = document.getElementById('ticketSearch');
+
+        // ==================== API ФУНКЦИИ ====================
+
+        // Получение анализа тикета от реального AI
+        async function analyzeTicket(ticketId) {
+            try {
+                console.log(`🔍 Запрашиваем анализ для тикета: ${ticketId}`);
+
+                const response = await fetch(`${API_BASE}/Tickets/${ticketId}/analyze`);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('✅ Получен ответ от API:', result);
+
+                if (result.success) {
+                    return result.data;
+                } else {
+                    throw new Error(result.message || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('❌ Ошибка при анализе тикета:', error);
+                throw error;
+            }
+        }
+
+        // ==================== ФУНКЦИИ ====================
+
+        // Рендеринг списка тикетов
+        function renderTickets(filter = '') {
+            ticketsList.innerHTML = '';
+
+            let visibleCount = 0;
+            validationTickets.forEach((ticket, index) => {
+                if (filter && !ticket.text.toLowerCase().includes(filter.toLowerCase()) &&
+                    !ticket.id.toLowerCase().includes(filter.toLowerCase())) {
+                    return;
+                }
+
+                visibleCount++;
+                const ticketEl = document.createElement('div');
+                ticketEl.className = `ticket ${index === currentTicketIndex ? 'active' : ''}`;
+
+                ticketEl.innerHTML = `
+                    <div class="ticket-status"></div>
+                    <div class="ticket-header">
+                        <div class="ticket-id">${ticket.id}</div>
+                        <div class="ticket-time">${ticket.ts}</div>
+                    </div>
+                    <div class="ticket-preview">${ticket.text}</div>
+                `;
+
+                ticketEl.addEventListener('click', () => loadTicket(index));
+                ticketsList.appendChild(ticketEl);
+            });
+
+            document.getElementById('ticketCount').textContent = visibleCount;
+        }
+
+        // Загрузка тикета с реальным AI анализом
+        async function loadTicket(index) {
+            currentTicketIndex = index;
+            const ticket = validationTickets[index];
+
+            // Обновляем заголовок чата
+            chatTitle.textContent = `Обращение ${ticket.id}`;
+            chatSubtitle.textContent = `${ticket.date} в ${ticket.ts}`;
+
+            // Очищаем чат и добавляем сообщение
+            chatMessages.innerHTML = '';
+
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerHTML = `
+                ${ticket.text}
+                <span class="message-time">${ticket.ts}</span>
+            `;
+            chatMessages.appendChild(userMsg);
+
+            // Показываем загрузку
+            smartSupport.innerHTML = `
+                <div class="empty-state">
+                    <div class="loading" style="margin: 20px auto; width: 32px; height: 32px; border: 3px solid rgba(99, 102, 241, 0.3); border-top-color: #6366f1;"></div>
+                    <div class="empty-state-text">AI анализирует обращение...</div>
+                </div>
+            `;
+
+            try {
+                // Получаем РЕАЛЬНЫЙ AI анализ
+                currentAnalysis = await analyzeTicket(ticket.id);
+                console.log('🎯 Получен реальный AI анализ:', currentAnalysis);
+
+                // Рендерим с реальными данными
+                renderSmartSupport(ticket, currentAnalysis);
+
+            } catch (error) {
+                console.error('❌ Ошибка загрузки AI анализа:', error);
+
+                // Fallback на заглушку
+                smartSupport.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">⚠️</div>
+                        <div class="empty-state-text">Ошибка загрузки AI анализа<br><small>${error.message}</small></div>
+                    </div>
+                `;
+
+                showToast('Ошибка', 'Не удалось получить AI анализ', 'error');
+            }
+
+            // Обновляем список тикетов
+            renderTickets(ticketSearch.value);
+
+            // Скроллим вниз
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Рендеринг Smart Support панели с тремя ответами
+        function renderSmartSupport(ticket, analysis) {
+            if (!analysis) return;
+
+            const matchScore = analysis.matchScore || 0;
+            const classification = analysis.classification;
+            const aiAnalysis = analysis.aiAnalysis;
+
+            let content = '';
+
+            // Индикатор совпадения
+            let scorePercent = Math.round(matchScore * 100);
+            let scoreClass = matchScore >= 0.8 ? 'high' : matchScore >= 0.5 ? 'medium' : 'low';
+
+            content += `
+                <div class="match-indicator">
+                    <div class="match-header">
+                        <div class="match-label">Релевантность лучшего ответа</div>
+                        <div class="match-score">${scorePercent}%</div>
+                    </div>
+                    <div class="match-bar">
+                        <div class="match-progress ${scoreClass}" style="width: ${scorePercent}%"></div>
+                    </div>
+                    <div class="match-description">Найдено ${aiAnalysis?.top_results?.length || 1} варианта ответа</div>
+                </div>
+            `;
+
+            // Классификация
+            if (classification) {
+                content += `
+                    <div class="classification-card">
+                        <div class="classification-item">
+                            <div class="classification-icon">📁</div>
+                            <div class="classification-text">
+                                <div class="classification-label">Категория</div>
+                                <div class="classification-value">${classification.category || 'Не определена'}</div>
+                            </div>
+                        </div>
+                        <div class="classification-item">
+                            <div class="classification-icon">🏷️</div>
+                            <div class="classification-text">
+                                <div class="classification-label">Подкатегория</div>
+                                <div class="classification-value">${classification.subcategory || 'Общие вопросы'}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Контейнер для всех ответов
+            content += `
+                <div class="answers-container" id="answersContainer">
+                    <!-- Ответы будут добавлены динамически -->
+                </div>
+                <div class="scroll-hint">↓ Прокрутите вниз чтобы увидеть все варианты</div>
+            `;
+
+            // Секция обратной связи
+            content += `
+                <div class="feedback-section">
+                    <div class="feedback-header">
+                        📝 Оцените качество AI ответов
+                    </div>
+                    <div class="feedback-buttons">
+                        <button class="feedback-btn helpful" onclick="handleFeedback('helpful')">
+                            👍 Подходят
+                        </button>
+                        <button class="feedback-btn not-helpful" onclick="handleFeedback('not-helpful')">
+                            👎 Не подходят
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            smartSupport.innerHTML = content;
+
+            // Рендерим все варианты ответов
+            renderAllAnswers(analysis);
+
+            // Показываем успешное уведомление
+            showToast('AI анализ готов', `Совпадение: ${scorePercent}%`, 'success');
+        }
+
+        // Рендеринг всех вариантов ответов
+        function renderAllAnswers(analysis) {
+            const container = document.getElementById('answersContainer');
+            if (!container) return;
+
+            container.innerHTML = '';
+
+            const answers = [];
+
+            // 1. Оригинальный ответ из базы данных (suggestion_db)
+            if (analysis.aiAnalysis?.suggestion_db) {
+                answers.push({
+                    type: 'db_original',
+                    badge: 'База знаний',
+                    badgeClass: 'db-original',
+                    content: analysis.aiAnalysis.suggestion_db,
+                    similarity: analysis.aiAnalysis.similarity,
+                    source: `Строка ${analysis.aiAnalysis.sourceRow || 0}`,
+                    isSelected: false
+                });
+            }
+
+            // 2. Переформулированный LLM ответ (suggestion_llm)
+            if (analysis.aiAnalysis?.suggestion_llm) {
+                answers.push({
+                    type: 'ai_refined',
+                    badge: 'AI Улучшенный',
+                    badgeClass: 'ai-refined',
+                    content: analysis.aiAnalysis.suggestion_llm,
+                    similarity: analysis.aiAnalysis.similarity,
+                    source: 'На основе шаблона',
+                    isSelected: false
+                });
+            }
+
+            // 3. Основной сгенерированный ответ (aiGeneratedResponse)
+            if (analysis.aiGeneratedResponse) {
+                answers.push({
+                    type: 'ai_generated',
+                    badge: 'AI Полный',
+                    badgeClass: 'ai-generated',
+                    content: analysis.aiGeneratedResponse,
+                    similarity: analysis.matchScore,
+                    source: 'Полная генерация',
+                    isSelected: true // По умолчанию выбираем этот
+                });
+            }
+
+            // Добавляем дополнительные варианты из top_results если есть
+            if (analysis.aiAnalysis?.top_results && analysis.aiAnalysis.top_results.length > 1) {
+                analysis.aiAnalysis.top_results.forEach((result, index) => {
+                    if (index > 0 && result.suggestion_db) { // Пропускаем первый, т.к. он уже добавлен
+                        answers.push({
+                            type: 'db_alternative',
+                            badge: `Вариант ${index + 1}`,
+                            badgeClass: 'db-original',
+                            content: result.suggestion_db,
+                            similarity: result.similarity,
+                            source: `Строка ${result.sourceRow}`,
+                            isSelected: false
+                        });
+                    }
+                });
+            }
+
+            // Рендерим все ответы
+            answers.forEach((answer, index) => {
+                const answerEl = document.createElement('div');
+                answerEl.className = `answer-card ${answer.isSelected ? 'selected' : ''}`;
+                answerEl.dataset.answerIndex = index;
+
+                answerEl.innerHTML = `
+                    <div class="answer-header">
+                        <span class="answer-badge ${answer.badgeClass}">${answer.badge}</span>
+                        <span class="answer-source">${answer.source}</span>
+                    </div>
+                    <div class="answer-content">${answer.content}</div>
+                    <div class="answer-meta">
+                        <span class="answer-similarity">Сходство: ${Math.round((answer.similarity || 0) * 100)}%</span>
+                        <div class="answer-actions">
+                            <button class="btn-small" onclick="selectAnswer(${index})">Выбрать</button>
+                            <button class="btn-small" onclick="insertAnswer(${index})">Вставить</button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(answerEl);
+            });
+
+            // Сохраняем ответы в глобальной переменной
+            window.currentAnswers = answers;
+        }
+
+        // Выбор ответа
+        window.selectAnswer = function (index) {
+            const container = document.getElementById('answersContainer');
+            const cards = container.querySelectorAll('.answer-card');
+
+            // Снимаем выделение со всех карточек
+            cards.forEach(card => card.classList.remove('selected'));
+
+            // Выделяем выбранную карточку
+            cards[index].classList.add('selected');
+
+            // Обновляем состояние в данных
+            if (window.currentAnswers) {
+                window.currentAnswers.forEach((answer, i) => {
+                    answer.isSelected = i === index;
+                });
+            }
+
+            showToast('Выбрано', 'Ответ отмечен как основной', 'success');
+        };
+
+        // Вставка ответа в поле ввода
+        window.insertAnswer = function (index) {
+            if (!window.currentAnswers || !window.currentAnswers[index]) {
+                showToast('Ошибка', 'Ответ не найден', 'error');
+                return;
+            }
+
+            const selectedAnswer = window.currentAnswers[index];
+            replyArea.value = selectedAnswer.content;
+
+            // Автоматически выбираем этот ответ
+            selectAnswer(index);
+
+            showToast('Вставлено', 'Ответ скопирован в поле ввода', 'success');
+        };
+
+        // Обновляем функцию вставки шаблона чтобы использовать выбранный ответ
+        document.getElementById('insertTemplate').addEventListener('click', () => {
+            if (currentTicketIndex === null) {
+                showToast('Ошибка', 'Сначала выберите обращение', 'info');
+                return;
+            }
+
+            // Находим выбранный ответ
+            const selectedAnswer = window.currentAnswers?.find(answer => answer.isSelected);
+            if (selectedAnswer) {
+                replyArea.value = selectedAnswer.content;
+                showToast('Готово', 'Выбранный ответ вставлен в поле ответа', 'success');
+            } else if (currentAnalysis?.aiGeneratedResponse) {
+                // Fallback на старую логику
+                replyArea.value = currentAnalysis.aiGeneratedResponse;
+                showToast('Готово', 'AI ответ вставлен в поле ответа', 'success');
+            } else {
+                showToast('Ошибка', 'Ответ не найден', 'info');
+            }
+        });
+
+        // Отправка ответа
+        document.getElementById('sendReply').addEventListener('click', () => {
+            if (currentTicketIndex === null) {
+                showToast('Ошибка', 'Сначала выберите обращение', 'info');
+                return;
+            }
+
+            const reply = replyArea.value.trim();
+            if (!reply) {
+                showToast('Ошибка', 'Введите текст ответа', 'info');
+                return;
+            }
+
+            const msgEl = document.createElement('div');
+            msgEl.className = 'message operator';
+            const now = new Date();
+            const time = `${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            msgEl.innerHTML = `
+                ${reply}
+                <span class="message-time">${time}</span>
+            `;
+            chatMessages.appendChild(msgEl);
+
+            replyArea.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            showToast('Отправлено', 'Ответ успешно отправлен клиенту', 'success');
+        });
+
+        // Обработка обратной связи
+        window.handleFeedback = function (type) {
+            if (type === 'helpful') {
+                showToast('Спасибо!', 'Ваша оценка поможет улучшить систему', 'success');
+            } else {
+                showToast('Обратная связь принята', 'Мы учтем ваш отзыв для улучшения качества ответов', 'info');
+            }
+        };
+
+        // Поиск тикетов
+        ticketSearch.addEventListener('input', (e) => {
+            renderTickets(e.target.value);
+        });
+
+        // Toast уведомления
+        function showToast(title, message, type = 'info') {
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+
+            const icons = {
+                success: '✅',
+                info: 'ℹ️',
+                warning: '⚠️',
+                error: '❌'
+            };
+
+            toast.innerHTML = `
+                <div class="toast-icon">${icons[type]}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-text">${message}</div>
+                </div>
+            `;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                toast.style.transition = 'all 0.3s';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 4000);
+        }
+
+        // ==================== ИНИЦИАЛИЗАЦИЯ ====================
+
+        renderTickets();
+
+        // Автоматически загружаем первый тикет
+        if (validationTickets.length > 0) {
+            setTimeout(() => {
+                loadTicket(0);
+            }, 500);
+        }
+    </script>
+</body>
+</html>
