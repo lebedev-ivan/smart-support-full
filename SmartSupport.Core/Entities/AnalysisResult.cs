@@ -9,7 +9,7 @@ namespace SmartSupport.Core.Entities
         public string? AiGeneratedResponse { get; set; }
         public Classification Classification { get; set; } = new();
 
-        // Добавьте AI-результат
+        // Исправляем на правильное свойство
         public AIResponse? AIAnalysis { get; set; }
     }
 }

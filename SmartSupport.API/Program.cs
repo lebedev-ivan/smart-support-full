@@ -16,23 +16,22 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowFrontend", policy =>
     {
-        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:5500")
+        policy.WithOrigins("http://localhost:3000", "http://127.0.0.1:5500", "http://localhost:5000")
               .AllowAnyHeader()
               .AllowAnyMethod();
     });
 });
 
-// РЕГИСТРАЦИЯ СЕРВИСОВ
+// РЕГИСТРАЦИЯ СЕРВИСОВ - ВСЕ КАК SCOPED
 builder.Services.AddScoped<ITicketService, TicketService>();
 builder.Services.AddScoped<IClassificationService, ClassificationService>();
 builder.Services.AddScoped<ITemplateService, TemplateService>();
-builder.Services.AddScoped<IAISupportService, PythonAIService>();
 
-// Добавляем HttpClient с настройками
+// ✅ Добавляем HttpClient для PythonAIService с базовым адресом
 builder.Services.AddHttpClient<IAISupportService, PythonAIService>(client =>
 {
-    // URL будет установлен в конструкторе PythonAIService
-    client.Timeout = TimeSpan.FromSeconds(30);
+    client.BaseAddress = new Uri("http://ai-service:8000"); // имя контейнера из docker-compose
+    client.Timeout = TimeSpan.FromMinutes(3);
 });
 
 // Логирование
@@ -42,7 +41,7 @@ builder.Services.AddLogging(loggingBuilder =>
     loggingBuilder.AddDebug();
 });
 
-// И оставь ТОЛЬКО эту строку для Docker:
+// Для Docker
 builder.WebHost.UseUrls("http://*:80");
 
 var app = builder.Build();
@@ -57,7 +56,7 @@ if (app.Environment.IsDevelopment())
     });
 }
 
-// Добавляем middleware для логирования запросов
+// Логирование запросов
 app.Use(async (context, next) =>
 {
     var logger = app.Services.GetRequiredService<ILogger<Program>>();
@@ -95,6 +94,20 @@ app.UseExceptionHandler(exceptionHandlerApp =>
             Details = app.Environment.IsDevelopment() ? exception?.Message : null
         });
     });
+});
+
+// Health check для AI сервиса
+app.MapGet("/health/ai", async (IAISupportService aiService) =>
+{
+    try
+    {
+        var testResult = await aiService.ProcessQueryAsync("test");
+        return Results.Ok(new { status = "AI Service Healthy", timestamp = DateTime.UtcNow });
+    }
+    catch (Exception ex)
+    {
+        return Results.Problem($"AI Service Unhealthy: {ex.Message}");
+    }
 });
 
 Console.WriteLine("🚀 Starting Smart Support API...");

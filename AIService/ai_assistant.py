@@ -102,13 +102,13 @@ def process_support_query(user_message: str):
         raise RuntimeError("Векторный индекс не инициализирован.")
 
     try:
-        # Векторизация и поиск (ищем 3 лучших результата)
+        # Векторизация и поиск (ищем 5 лучших результатов из базы)
         query_emb = _get_embeddings([user_message])
         faiss.normalize_L2(query_emb)
-        D, I = _index.search(query_emb, 3)  # Ищем 3 лучших результата
+        D, I = _index.search(query_emb, 5)  # Ищем 5 лучших результата из базы
         
         # Собираем результаты с проверкой границ
-        results = []
+        db_results = []
         for i in range(len(I[0])):
             idx = I[0][i]
             score = D[0][i]
@@ -122,7 +122,7 @@ def process_support_query(user_message: str):
                     pd.notna(row.get("Подкатегория")) and 
                     pd.notna(row.get("Шаблонный ответ"))):
                     
-                    results.append({
+                    db_results.append({
                         "category": str(row["Основная категория"]),
                         "subcategory": str(row["Подкатегория"]),
                         "suggestion_db": str(row["Шаблонный ответ"]),
@@ -130,7 +130,7 @@ def process_support_query(user_message: str):
                         "similarity": float(score)
                     })
 
-        if not results:
+        if not db_results:
             # Ничего не найдено - генерируем ответ с нуля
             llm_answer = _generate_refined_answer(user_message, "")
             return {
@@ -141,17 +141,41 @@ def process_support_query(user_message: str):
                 "source_row": -1,
                 "similarity": 0.0,
                 "mode": "generated_only",
-                "score": 0.0
+                "score": 0.0,
+                "top_results": [],
+                "llm_variants": []  # Добавляем пустой список для нейронных вариантов
             }
 
         # Берем лучший результат
-        best_result = results[0]
+        best_result = db_results[0]
         top_score = best_result["similarity"]
+
+        # Генерируем 2 дополнительных варианта от нейронки на основе лучших результатов из базы
+        llm_variants = []
+        successful_variants = 0
+
+        # Берем топ-2 результата из базы для генерации нейронных вариантов
+        for i in range(min(2, len(db_results))):
+            try:
+                db_answer = db_results[i]["suggestion_db"]
+                llm_variant = _generate_refined_answer(user_message, db_answer)
+                llm_variants.append({
+                    "content": llm_variant,
+                    "based_on_db_index": i,
+                    "similarity": db_results[i]["similarity"]
+                })
+                successful_variants += 1
+                print(f"✅ Сгенерирован нейронный вариант {successful_variants} на основе ответа из базы #{i+1}")
+            except Exception as e:
+                print(f"⚠️ Ошибка генерации нейронного варианта на основе базы #{i+1}: {e}")
+                # Продолжаем генерировать остальные варианты, даже если один упал
+
+        print(f"🎯 Успешно сгенерировано нейронных вариантов: {successful_variants} из {min(2, len(db_results))}")
 
         # Определяем режим работы на основе лучшего результата
         if top_score >= 0.7:
             # Высокая релевантность - используем шаблонный ответ
-            return {
+            result = {
                 "category": best_result["category"],
                 "subcategory": best_result["subcategory"],
                 "suggestion_db": best_result["suggestion_db"],
@@ -159,12 +183,14 @@ def process_support_query(user_message: str):
                 "source_row": best_result["source_row"],
                 "similarity": top_score,
                 "mode": "db_only",
-                "score": top_score
+                "score": top_score,
+                "top_results": db_results[:3],  # 3 результата из базы
+                "llm_variants": llm_variants    # 🔴 ДОБАВЛЯЕМ НЕЙРОННЫЕ ВАРИАНТЫ
             }
         elif top_score >= 0.5:
             # Средняя релевантность - дорабатываем AI
             llm_answer = _generate_refined_answer(user_message, best_result["suggestion_db"])
-            return {
+            result = {
                 "category": best_result["category"],
                 "subcategory": best_result["subcategory"],
                 "suggestion_db": best_result["suggestion_db"],
@@ -172,12 +198,14 @@ def process_support_query(user_message: str):
                 "source_row": best_result["source_row"],
                 "similarity": top_score,
                 "mode": "generated_db",
-                "score": top_score
+                "score": top_score,
+                "top_results": db_results[:3],  # 3 результата из базы
+                "llm_variants": llm_variants    # 🔴 ДОБАВЛЯЕМ НЕЙРОННЫЕ ВАРИАНТЫ
             }
         else:
             # Низкая релевантность - генерируем ответ
             llm_answer = _generate_refined_answer(user_message, best_result["suggestion_db"])
-            return {
+            result = {
                 "category": best_result["category"],
                 "subcategory": best_result["subcategory"],
                 "suggestion_db": None,
@@ -185,8 +213,16 @@ def process_support_query(user_message: str):
                 "source_row": best_result["source_row"],
                 "similarity": top_score,
                 "mode": "generated_only",
-                "score": top_score
+                "score": top_score,
+                "top_results": db_results[:3],  # 3 результата из базы
+                "llm_variants": llm_variants    # 🔴 ДОБАВЛЯЕМ НЕЙРОННЫЕ ВАРИАНТЫ
             }
+            
+        # 🔴 ДОБАВЬТЕ ЭТО ДЛЯ ДЕБАГА:
+        print(f"🔍 [DEBUG] Возвращаемый результат содержит llm_variants: {len(result['llm_variants'])}")
+        print(f"🔍 [DEBUG] Полный результат: {result}")  # 🔴 ВАЖНО: выведем весь результат
+        
+        return result
             
     except Exception as e:
         print(f"❌ Критическая ошибка в process_support_query: {e}")
@@ -199,12 +235,13 @@ def process_support_query(user_message: str):
             "source_row": -1,
             "similarity": 0.0,
             "mode": "error",
-            "score": 0.0
+            "score": 0.0,
+            "top_results": [],
+            "llm_variants": []  # 🔴 ДОБАВЛЯЕМ ДАЖЕ В ОШИБКЕ
         }
-
 
 # Автоинициализация при импорте
 if os.path.exists(FAQ_FILE):
     init_vector_store()
 else:
-    print(f"⚠️  Предупреждение: {FAQ_FILE} не найден. Положите его в корень проекта.")
+    print(f"⚠️  Предупреждение: {FAQ_FILE} не найден. Положите его в корень проект.")

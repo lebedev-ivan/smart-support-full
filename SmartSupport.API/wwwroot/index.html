@@ -1058,6 +1058,384 @@
             }
         }
 
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .chat-button {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+            .chat-button:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-xl);
+            }
+
+        .chat-window {
+            width: 380px;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+            .chat-header h3 {
+                font-size: 16px;
+                font-weight: 700;
+                margin: 0;
+            }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+            .close-btn:hover {
+                background: rgba(255, 255, 255, 0.2);
+            }
+
+        .chat-messages {
+            height: 320px;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-input {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-secondary);
+            display: flex;
+            gap: 10px;
+        }
+
+            .chat-input input {
+                flex: 1;
+                padding: 12px 16px;
+                border: 2px solid var(--border);
+                border-radius: 12px;
+                background: var(--bg-tertiary);
+                color: var(--text-primary);
+                font-size: 14px;
+                transition: all 0.3s;
+            }
+
+                .chat-input input:focus {
+                    outline: none;
+                    border-color: var(--accent-primary);
+                    background: var(--bg-secondary);
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                }
+
+            .chat-input button {
+                background: var(--gradient-primary);
+                color: white;
+                border: none;
+                padding: 12px 20px;
+                border-radius: 12px;
+                cursor: pointer;
+                font-weight: 600;
+                transition: all 0.3s;
+                box-shadow: var(--shadow-md);
+            }
+
+                .chat-input button:hover {
+                    transform: translateY(-1px);
+                    box-shadow: var(--shadow-lg);
+                }
+
+        /* Стили сообщений нейро-чата */
+        .neural-message {
+            max-width: 85%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            animation: messageSlide 0.3s ease-out;
+            line-height: 1.4;
+            font-size: 13px;
+        }
+
+            .neural-message.user-message {
+                align-self: flex-end;
+                background: var(--gradient-primary);
+                color: white;
+                border-bottom-right-radius: 4px;
+                box-shadow: var(--shadow-md);
+            }
+
+            .neural-message.bot-message {
+                align-self: flex-start;
+                background: var(--bg-tertiary);
+                color: var(--text-primary);
+                border: 1px solid var(--border);
+                border-bottom-left-radius: 4px;
+                font-weight: 600;
+            }
+
+            /* Красивые плашки для вариантов ответа */
+            .neural-message.variant-message {
+                align-self: flex-start;
+                background: var(--bg-secondary);
+                border: 2px solid var(--border);
+                border-radius: 12px;
+                padding: 14px;
+                margin-top: 4px;
+                box-shadow: var(--shadow-sm);
+                transition: all 0.3s;
+                cursor: pointer;
+                max-width: 90%;
+            }
+
+                .neural-message.variant-message:hover {
+                    border-color: var(--accent-primary);
+                    transform: translateX(4px);
+                    box-shadow: var(--shadow-md);
+                }
+
+        .variant-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .variant-icon {
+            font-size: 16px;
+        }
+
+        .variant-title {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .variant-content {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .variant-message.expanded .variant-content {
+            -webkit-line-clamp: unset;
+            overflow: visible;
+        }
+
+        .toggle-expand {
+            background: none;
+            border: none;
+            color: var(--accent-primary);
+            font-size: 11px;
+            cursor: pointer;
+            margin-top: 6px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 6px;
+            transition: background 0.3s;
+        }
+
+            .toggle-expand:hover {
+                background: rgba(99, 102, 241, 0.1);
+            }
+
+        /* Анимации */
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Скроллбар для чата */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 3px;
+        }
+
+            .chat-messages::-webkit-scrollbar-thumb:hover {
+                background: var(--text-muted);
+            }
+
+        .btn-quick-ticket {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-md);
+        }
+
+            .btn-quick-ticket:hover {
+                transform: translateY(-2px);
+                box-shadow: var(--shadow-lg);
+            }
+
+        .quick-action-panel {
+            margin-bottom: 16px;
+            padding: 16px;
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .quick-ticket-form {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+            .quick-ticket-form:focus-within {
+                border-color: var(--accent-primary);
+                background: var(--bg-secondary);
+                box-shadow: var(--shadow-md);
+            }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .form-icon {
+            font-size: 16px;
+        }
+
+        .form-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        #quickQuestionInput {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 13px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 60px;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+            #quickQuestionInput:focus {
+                outline: none;
+                border-color: var(--accent-primary);
+                box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+            }
+
+            #quickQuestionInput::placeholder {
+                color: var(--text-muted);
+            }
+
+        .form-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+            .form-actions .btn {
+                padding: 8px 16px;
+                font-size: 13px;
+                border-radius: 8px;
+            }
+
+        .answer-badge.ai-variant {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+
+        /* Анимация появления нового тикета */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .ticket.new {
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .answer-badge.ai-variant {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+
         /* Адаптивность для контейнера ответов */
         @media (max-height: 800px) {
             .answers-container {
@@ -1093,7 +1471,7 @@
                     <div class="stat-label">Точность AI</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-value">2.3м</div>
+                    <div class="stat-value">20.30s</div>
                     <div class="stat-label">Ср. время</div>
                 </div>
             </div>
@@ -1114,6 +1492,23 @@
                     </div>
                     <div class="tickets-list" id="ticketsList">
                         <!-- Тикеты загружаются динамически -->
+                    </div>
+                </div>
+                <div class="quick-ticket-form">
+                    <div class="form-header">
+                        <span class="form-icon">✉️</span>
+                        <span class="form-title">Новое обращение</span>
+                    </div>
+                    <textarea id="quickQuestionInput"
+                              placeholder="Опишите вашу проблему..."
+                              rows="3"></textarea>
+                    <div class="form-actions">
+                        <button class="btn btn-secondary" onclick="clearQuickForm()">
+                            Очистить
+                        </button>
+                        <button class="btn btn-primary" onclick="submitQuickQuestion()">
+                            Создать
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1139,6 +1534,22 @@
                         <button class="btn btn-primary" id="sendReply">
                             ✉️ Отправить ответ
                         </button>
+                        <div class="chat-widget">
+                            <button onclick="toggleChat()" class="chat-button">💬 Задать вопрос</button>
+
+                            <div id="chatWindow" class="chat-window" style="display: none;">
+                                <div class="chat-header">
+                                    <h3>Поддержка ВТБ</h3>
+                                    <button onclick="toggleChat()" class="close-btn">×</button>
+                                </div>
+                                <div id="neuralChatMessages" class="chat-messages"></div>
+                                <div class="chat-input">
+                                    <input type="text" id="neuralQuestion" placeholder="Спросите нейронку..."
+                                           onkeypress="handleNeuralKeyPress(event)">
+                                    <button onclick="sendToNeural()">Отправить</button>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1228,6 +1639,200 @@
 
         // ==================== ФУНКЦИИ ====================
 
+        // Функции для быстрой формы
+        function submitQuickQuestion() {
+            const textarea = document.getElementById('quickQuestionInput');
+            const question = textarea.value.trim();
+
+            if (!question) {
+                showToast('❌ Ошибка', 'Пожалуйста, введите текст обращения', 'error');
+                textarea.focus();
+                return;
+            }
+
+            if (question.length < 5) {
+                showToast('❌ Ошибка', 'Опишите проблему более подробно', 'error');
+                textarea.focus();
+                return;
+            }
+
+            createQuickTicket(question);
+        }
+
+        function clearQuickForm() {
+            const textarea = document.getElementById('quickQuestionInput');
+            textarea.value = '';
+            textarea.focus();
+        }
+
+        async function createQuickTicket(question) {
+            try {
+                showToast('⏳ Создаем обращение...', 'Пожалуйста, подождите');
+
+                const response = await fetch('/api/Tickets', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: question
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // ДОБАВЛЯЕМ В МАССИВ СУЩЕСТВУЮЩИХ ТИКЕТОВ
+                    const newTicket = {
+                        id: result.data.id,
+                        ts: new Date().toLocaleTimeString('ru-RU', {
+                            hour: '2-digit',
+                            minute: '2-digit'
+                        }),
+                        date: new Date().toLocaleDateString('ru-RU'),
+                        text: result.data.text
+                    };
+
+                    validationTickets.unshift(newTicket);
+
+                    // Обновляем список тикетов
+                    renderTickets();
+
+                    // Автоматически выбираем созданный тикет
+                    loadTicket(0);
+
+                    // Очищаем форму
+                    clearQuickForm();
+
+                    showToast('✅ Обращение создано!', 'Выберите ответ в правой панели');
+                } else {
+                    showToast('❌ Ошибка', result.message || 'Не удалось создать обращение');
+                }
+            } catch (error) {
+                console.error('Error creating ticket:', error);
+                showToast('❌ Ошибка сети', 'Проверьте подключение к серверу');
+            }
+        }
+
+        // Обработка Enter в текстовом поле (Shift+Enter для новой строки)
+        document.getElementById('quickQuestionInput').addEventListener('keydown', function (event) {
+            if (event.key === 'Enter' && event.shiftKey) {
+                // Shift+Enter - новая строка
+                return;
+            }
+
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                submitQuickQuestion();
+            }
+        });
+
+        // Автофокус на форму при загрузке
+        document.addEventListener('DOMContentLoaded', function () {
+            const textarea = document.getElementById('quickQuestionInput');
+            textarea.focus();
+        });
+
+        async function loadTicketData(ticketId) {
+            try {
+                console.log(`🔍 Загружаем данные для тикета: ${ticketId}`);
+
+                // Загружаем данные тикета
+                const response = await fetch(`/api/Tickets/${ticketId}`);
+                if (!response.ok) throw new Error('Ticket not found');
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const ticket = result.data;
+
+                    // Обновляем заголовок чата
+                    chatTitle.textContent = `Обращение ${ticket.id}`;
+                    chatSubtitle.textContent = `Создано ${new Date().toLocaleDateString('ru-RU')} в ${new Date().toLocaleTimeString('ru-RU', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    })}`;
+
+                    // Очищаем чат и добавляем сообщение пользователя
+                    chatMessages.innerHTML = '';
+
+                    const userMsg = document.createElement('div');
+                    userMsg.className = 'message user';
+                    const now = new Date();
+                    const timeString = now.toLocaleTimeString('ru-RU', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    userMsg.innerHTML = `
+                ${ticket.text}
+                <span class="message-time">${timeString}</span>
+            `;
+                    chatMessages.appendChild(userMsg);
+
+                    // Показываем загрузку в Smart Support
+                    smartSupport.innerHTML = `
+                <div class="empty-state">
+                    <div class="loading" style="margin: 20px auto; width: 32px; height: 32px; border: 3px solid rgba(99, 102, 241, 0.3); border-top-color: #6366f1;"></div>
+                    <div class="empty-state-text">AI анализирует обращение...</div>
+                </div>
+            `;
+
+                    // Получаем AI анализ
+                    const analyzeResponse = await fetch(`/api/Tickets/${ticketId}/analyze`);
+                    if (analyzeResponse.ok) {
+                        const analyzeResult = await analyzeResponse.json();
+                        if (analyzeResult.success) {
+                            // Рендерим результаты AI анализа
+                            renderSmartSupport(ticket, analyzeResult.data);
+
+                            // Показываем уведомление об успехе
+                            showToast('✅ AI анализ готов', 'Система предложила варианты ответов', 'success');
+                        } else {
+                            throw new Error(analyzeResult.message || 'AI analysis failed');
+                        }
+                    } else {
+                        throw new Error('AI analysis request failed');
+                    }
+
+                    // Скроллим вниз
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+                } else {
+                    throw new Error(result.message || 'Failed to load ticket');
+                }
+            } catch (error) {
+                console.error('❌ Ошибка загрузки данных тикета:', error);
+
+                // Показываем ошибку в Smart Support
+                smartSupport.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">⚠️</div>
+                <div class="empty-state-text">Ошибка загрузки AI анализа<br><small>${error.message}</small></div>
+            </div>
+        `;
+
+                showToast('❌ Ошибка загрузки', 'Не удалось загрузить данные обращения', 'error');
+            }
+        }
+
+        function selectTicket(ticketIndex) {
+            // Убираем активный класс у всех тикетов
+            document.querySelectorAll('.ticket').forEach(ticket => {
+                ticket.classList.remove('active');
+            });
+
+            // Добавляем активный класс выбранному тикету
+            const selectedTicket = document.querySelectorAll('.ticket')[ticketIndex];
+            if (selectedTicket) {
+                selectedTicket.classList.add('active');
+            }
+        }
+
         // Рендеринг списка тикетов
         function renderTickets(filter = '') {
             ticketsList.innerHTML = '';
@@ -1242,15 +1847,16 @@
                 visibleCount++;
                 const ticketEl = document.createElement('div');
                 ticketEl.className = `ticket ${index === currentTicketIndex ? 'active' : ''}`;
+                ticketEl.setAttribute('data-ticket-id', ticket.id);
 
                 ticketEl.innerHTML = `
-                    <div class="ticket-status"></div>
-                    <div class="ticket-header">
-                        <div class="ticket-id">${ticket.id}</div>
-                        <div class="ticket-time">${ticket.ts}</div>
-                    </div>
-                    <div class="ticket-preview">${ticket.text}</div>
-                `;
+            <div class="ticket-status"></div>
+            <div class="ticket-header">
+                <div class="ticket-id">${ticket.id}</div>
+                <div class="ticket-time">${ticket.ts}</div>
+            </div>
+            <div class="ticket-preview">${ticket.text}</div>
+        `;
 
                 ticketEl.addEventListener('click', () => loadTicket(index));
                 ticketsList.appendChild(ticketEl);
@@ -1399,100 +2005,178 @@
             showToast('AI анализ готов', `Совпадение: ${scorePercent}%`, 'success');
         }
 
-        // Рендеринг всех вариантов ответов
+        // Исправленная функция рендеринга с правильным порядком ответов
         function renderAllAnswers(analysis) {
             const container = document.getElementById('answersContainer');
             if (!container) return;
 
             container.innerHTML = '';
+            currentSelectedAnswer = null;
 
             const answers = [];
 
-            // 1. Оригинальный ответ из базы данных (suggestion_db)
-            if (analysis.aiAnalysis?.suggestion_db) {
-                answers.push({
-                    type: 'db_original',
-                    badge: 'База знаний',
-                    badgeClass: 'db-original',
-                    content: analysis.aiAnalysis.suggestion_db,
-                    similarity: analysis.aiAnalysis.similarity,
-                    source: `Строка ${analysis.aiAnalysis.sourceRow || 0}`,
-                    isSelected: false
+            console.log('🔍 [DEBUG] Полный объект анализа:', analysis);
+            console.log('🔍 [DEBUG] AI Analysis объект:', analysis.aiAnalysis);
+
+            // 1. СНАЧАЛА ТРИ ОТВЕТА ИЗ БАЗЫ ДАННЫХ (ПРИОРИТЕТ!)
+            if (analysis.aiAnalysis?.topResults && analysis.aiAnalysis.topResults.length > 0) {
+                console.log(`📚 Найдено результатов из базы (camelCase): ${analysis.aiAnalysis.topResults.length}`);
+
+                analysis.aiAnalysis.topResults.slice(0, 3).forEach((result, index) => {
+                    if (result.suggestionDb) {
+                        answers.push({
+                            type: 'db_original',
+                            badge: `База ${index + 1}`,
+                            badgeClass: 'db-original',
+                            content: result.suggestionDb,
+                            similarity: result.similarity || 0,
+                            source: `Строка ${result.sourceRow || 'неизвестно'}`,
+                            sourceRow: result.sourceRow || -1,
+                            isSelected: false
+                        });
+                        console.log(`✅ Добавлен ответ из базы #${index + 1}`);
+                    }
+                });
+            } else if (analysis.aiAnalysis?.top_results && analysis.aiAnalysis.top_results.length > 0) {
+                console.log(`📚 Найдено результатов из базы (snake_case): ${analysis.aiAnalysis.top_results.length}`);
+
+                analysis.aiAnalysis.top_results.slice(0, 3).forEach((result, index) => {
+                    if (result.suggestion_db) {
+                        answers.push({
+                            type: 'db_original',
+                            badge: `База ${index + 1}`,
+                            badgeClass: 'db-original',
+                            content: result.suggestion_db,
+                            similarity: result.similarity || 0,
+                            source: `Строка ${result.source_row || 'неизвестно'}`,
+                            sourceRow: result.source_row || -1,
+                            isSelected: false
+                        });
+                        console.log(`✅ Добавлен ответ из базы #${index + 1}`);
+                    }
                 });
             }
 
-            // 2. Переформулированный LLM ответ (suggestion_llm)
-            if (analysis.aiAnalysis?.suggestion_llm) {
-                answers.push({
-                    type: 'ai_refined',
-                    badge: 'AI Улучшенный',
-                    badgeClass: 'ai-refined',
-                    content: analysis.aiAnalysis.suggestion_llm,
-                    similarity: analysis.aiAnalysis.similarity,
-                    source: 'На основе шаблона',
-                    isSelected: false
-                });
+            // 2. ПОТОМ ДВА ОТВЕТА ОТ НЕЙРОНКИ
+            let neuralVariants = [];
+
+            // Получаем нейронные варианты из разных возможных полей
+            if (analysis.aiAnalysis?.llmVariants && analysis.aiAnalysis.llmVariants.length > 0) {
+                neuralVariants = analysis.aiAnalysis.llmVariants;
+                console.log('✅ Используем llmVariants (camelCase)');
+            } else if (analysis.aiAnalysis?.llm_variants && analysis.aiAnalysis.llm_variants.length > 0) {
+                neuralVariants = analysis.aiAnalysis.llm_variants;
+                console.log('✅ Используем llm_variants (snake_case)');
             }
 
-            // 3. Основной сгенерированный ответ (aiGeneratedResponse)
+            // Добавляем нейронные варианты ПОСЛЕ ответов из базы
+            if (neuralVariants.length > 0) {
+                console.log(`🤖 Обрабатываем ${neuralVariants.length} нейронных вариантов`);
+
+                neuralVariants.slice(0, 2).forEach((variant, index) => {
+                    console.log(`🎯 Нейронный вариант ${index + 1}:`, variant);
+
+                    answers.push({
+                        type: 'ai_variant',
+                        badge: `AI Вариант ${index + 1}`,
+                        badgeClass: 'ai-variant',
+                        content: variant.content || 'Содержание недоступно',
+                        similarity: variant.similarity || 0.7,
+                        source: `Нейронная сеть`,
+                        sourceRow: -1,
+                        isSelected: false
+                    });
+                    console.log(`✅ Добавлен нейронный вариант ${index + 1}`);
+                });
+            } else {
+                console.log('❌ Нейронные варианты не найдены');
+            }
+
+            // 3. ОСНОВНОЙ AI ОТВЕТ (если есть) - в самом конце
             if (analysis.aiGeneratedResponse) {
+                console.log('🧠 Добавляем основной AI ответ');
                 answers.push({
                     type: 'ai_generated',
                     badge: 'AI Полный',
                     badgeClass: 'ai-generated',
                     content: analysis.aiGeneratedResponse,
-                    similarity: analysis.matchScore,
+                    similarity: analysis.matchScore || 0.8,
                     source: 'Полная генерация',
+                    sourceRow: -1,
                     isSelected: true // По умолчанию выбираем этот
                 });
+                console.log('✅ Добавлен основной AI ответ');
             }
 
-            // Добавляем дополнительные варианты из top_results если есть
-            if (analysis.aiAnalysis?.top_results && analysis.aiAnalysis.top_results.length > 1) {
-                analysis.aiAnalysis.top_results.forEach((result, index) => {
-                    if (index > 0 && result.suggestion_db) { // Пропускаем первый, т.к. он уже добавлен
-                        answers.push({
-                            type: 'db_alternative',
-                            badge: `Вариант ${index + 1}`,
-                            badgeClass: 'db-original',
-                            content: result.suggestion_db,
-                            similarity: result.similarity,
-                            source: `Строка ${result.sourceRow}`,
-                            isSelected: false
-                        });
-                    }
-                });
+            // Если нет ответов вообще, показываем заглушку
+            if (answers.length === 0) {
+                console.log('⚠️ Нет ответов для отображения');
+                container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-state-icon">😕</div>
+                <div class="empty-state-text">Не удалось получить ответы от AI системы</div>
+            </div>
+        `;
+                return;
             }
 
-            // Рендерим все ответы
+            console.log(`🎯 ИТОГО ответов для отображения: ${answers.length}`);
+            console.log('📊 Статистика ответов:', {
+                из_базы: answers.filter(a => a.type === 'db_original').length,
+                нейронные: answers.filter(a => a.type === 'ai_variant').length,
+                основной_ai: answers.filter(a => a.type === 'ai_generated').length
+            });
+
+            // Рендерим все ответы в правильном порядке
             answers.forEach((answer, index) => {
                 const answerEl = document.createElement('div');
                 answerEl.className = `answer-card ${answer.isSelected ? 'selected' : ''}`;
                 answerEl.dataset.answerIndex = index;
 
                 answerEl.innerHTML = `
-                    <div class="answer-header">
-                        <span class="answer-badge ${answer.badgeClass}">${answer.badge}</span>
-                        <span class="answer-source">${answer.source}</span>
-                    </div>
-                    <div class="answer-content">${answer.content}</div>
-                    <div class="answer-meta">
-                        <span class="answer-similarity">Сходство: ${Math.round((answer.similarity || 0) * 100)}%</span>
-                        <div class="answer-actions">
-                            <button class="btn-small" onclick="selectAnswer(${index})">Выбрать</button>
-                            <button class="btn-small" onclick="insertAnswer(${index})">Вставить</button>
-                        </div>
-                    </div>
-                `;
+            <div class="answer-header">
+                <span class="answer-badge ${answer.badgeClass}">${answer.badge}</span>
+                <span class="answer-source">${answer.source}</span>
+            </div>
+            <div class="answer-content">${answer.content}</div>
+            <div class="answer-meta">
+                <span class="answer-similarity">Сходство: ${Math.round((answer.similarity || 0) * 100)}%</span>
+                <div class="answer-actions">
+                    <button class="btn-small" onclick="selectAnswer(${index})">Выбрать</button>
+                    <button class="btn-small" onclick="insertAnswer(${index})">Вставить</button>
+                </div>
+            </div>
+        `;
 
                 container.appendChild(answerEl);
+
+                if (answer.isSelected) {
+                    currentSelectedAnswer = answer;
+                }
             });
 
-            // Сохраняем ответы в глобальной переменной
+            // Обновляем счетчик в match-description
+            const matchDesc = document.querySelector('.match-description');
+            if (matchDesc) {
+                const dbCount = answers.filter(a => a.type === 'db_original').length;
+                const aiVariantCount = answers.filter(a => a.type === 'ai_variant').length;
+                const aiFullCount = answers.filter(a => a.type === 'ai_generated').length;
+                matchDesc.textContent = `Найдено ${answers.length} вариантов (${dbCount} из базы + ${aiVariantCount} нейронных + ${aiFullCount} AI)`;
+            }
+
             window.currentAnswers = answers;
+
+            // Показываем уведомление с деталями
+            const dbCount = answers.filter(a => a.type === 'db_original').length;
+            const neuralCount = answers.filter(a => a.type === 'ai_variant').length;
+            showToast('AI анализ готов', `${answers.length} ответов (${dbCount} из базы, ${neuralCount} нейронных)`, 'success');
         }
 
-        // Выбор ответа
+        // Глобальные переменные для отслеживания состояния
+        let currentSelectedAnswer = null;
+        let currentTicketData = null;
+
+        // Обновленная функция выбора ответа
         window.selectAnswer = function (index) {
             const container = document.getElementById('answersContainer');
             const cards = container.querySelectorAll('.answer-card');
@@ -1508,12 +2192,15 @@
                 window.currentAnswers.forEach((answer, i) => {
                     answer.isSelected = i === index;
                 });
+
+                // Сохраняем выбранный ответ
+                currentSelectedAnswer = window.currentAnswers[index];
             }
 
             showToast('Выбрано', 'Ответ отмечен как основной', 'success');
         };
 
-        // Вставка ответа в поле ввода
+        // Обновленная функция вставки ответа
         window.insertAnswer = function (index) {
             if (!window.currentAnswers || !window.currentAnswers[index]) {
                 showToast('Ошибка', 'Ответ не найден', 'error');
@@ -1580,12 +2267,240 @@
             showToast('Отправлено', 'Ответ успешно отправлен клиенту', 'success');
         });
 
-        // Обработка обратной связи
-        window.handleFeedback = function (type) {
-            if (type === 'helpful') {
-                showToast('Спасибо!', 'Ваша оценка поможет улучшить систему', 'success');
+        //Задать вопрос - поддержка ВТБ (ИСПРАВЛЕННАЯ ВЕРСИЯ)
+        let neuralChatHistory = [];
+
+        function toggleChat() {
+            const chatWindow = document.getElementById('chatWindow');
+            chatWindow.style.display = chatWindow.style.display === 'none' ? 'block' : 'none';
+
+            // Очищаем историю при открытии/закрытии
+            if (chatWindow.style.display === 'none') {
+                neuralChatHistory = [];
+                document.getElementById('neuralChatMessages').innerHTML = '';
+            }
+        }
+
+        function handleNeuralKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendToNeural();
+            }
+        }
+
+        async function sendToNeural() {
+            const input = document.getElementById('neuralQuestion');
+            const question = input.value.trim();
+
+            if (!question) return;
+
+            console.log('🟡 Отправляем вопрос нейронке:', question);
+
+            // Добавляем вопрос в нейро-чат
+            addNeuralMessage(question, 'user');
+            input.value = '';
+
+            // Показываем индикатор загрузки
+            const loadingMsg = addNeuralMessage('🤖 Ищу ответы...', 'bot');
+
+            try {
+                const url = `${API_BASE}/Support/ask`;
+                console.log('🔵 Отправляем запрос на:', url);
+
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        question: question
+                    })
+                });
+
+                console.log('🟢 Получен ответ, статус:', response.status);
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    console.error('🔴 Ошибка HTTP:', response.status, errorText);
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                const result = await response.json();
+                console.log('🟢 Полные данные ответа:', result);
+
+                // Убираем сообщение о загрузке
+                loadingMsg.remove();
+
+                if (result.success && result.data) {
+                    console.log('✅ Успешный ответ от нейронки, данные:', result.data);
+
+                    // Сохраняем в историю
+                    neuralChatHistory.push({
+                        question: question,
+                        answer: result.data
+                    });
+
+                    // Показываем ответ - ИСПРАВЛЕННАЯ ЛОГИКА
+                    addNeuralMessage("🤖 Вот варианты ответов:", 'bot');
+
+                    // Проверяем разные форматы ответа
+                    if (result.data.llm_variants && result.data.llm_variants.length > 0) {
+                        console.log('📚 Найдены llm_variants:', result.data.llm_variants.length);
+
+                        // Показываем нейронные варианты
+                        result.data.llm_variants.forEach((variant, index) => {
+                            setTimeout(() => {
+                                let title = '';
+                                let icon = '';
+
+                                switch (index) {
+                                    case 0:
+                                        title = 'AI Вариант 1';
+                                        icon = '🤖';
+                                        break;
+                                    case 1:
+                                        title = 'AI Вариант 2';
+                                        icon = '🚀';
+                                        break;
+                                    default:
+                                        title = `AI Вариант ${index + 1}`;
+                                        icon = '💡';
+                                }
+
+                                if (variant && variant.content) {
+                                    addAnswerVariant(icon, title, variant.content);
+                                }
+                            }, (index + 1) * 300);
+                        });
+                    }
+                    // Если нет нейронных вариантов, показываем другие форматы
+                    else if (result.data.suggestion_llm) {
+                        console.log('📝 Показываем suggestion_llm');
+                        addAnswerVariant('🤖', 'AI Ответ', result.data.suggestion_llm);
+                    }
+                    else if (result.data.top_results && result.data.top_results.length > 0) {
+                        console.log('📊 Показываем top_results');
+                        result.data.top_results.slice(0, 3).forEach((result, index) => {
+                            if (result.suggestion_db) {
+                                setTimeout(() => {
+                                    addAnswerVariant('📚', `Из базы ${index + 1}`, result.suggestion_db);
+                                }, (index + 1) * 300);
+                            }
+                        });
+                    }
+                    else {
+                        console.warn('⚠️ Неизвестный формат ответа:', result.data);
+                        addNeuralMessage('❌ Не удалось распознать формат ответа от системы.', 'bot');
+                    }
+
+                } else {
+                    console.error('🔴 Ошибка в данных ответа:', result.message);
+                    addNeuralMessage('❌ Ошибка: ' + (result.message || 'Неизвестная ошибка'), 'bot');
+                }
+            } catch (error) {
+                console.error('🔴 Ошибка нейронного чата:', error);
+                loadingMsg.remove();
+                addNeuralMessage('❌ Ошибка соединения с сервером. Проверьте подключение.', 'bot');
+            }
+        }
+
+        function addAnswerVariant(icon, title, content) {
+            const messages = document.getElementById('neuralChatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'neural-message variant-message';
+            messageDiv.innerHTML = `
+        <div class="variant-header">
+            <span class="variant-icon">${icon}</span>
+            <span class="variant-title">${title}</span>
+        </div>
+        <div class="variant-content">${content}</div>
+        <button class="toggle-expand" onclick="toggleExpand(this)">Развернуть</button>
+    `;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+            return messageDiv;
+        }
+
+        function addNeuralMessage(text, sender) {
+            const messages = document.getElementById('neuralChatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `neural-message ${sender}-message`;
+            messageDiv.textContent = text;
+            messages.appendChild(messageDiv);
+            messages.scrollTop = messages.scrollHeight;
+            return messageDiv;
+        }
+
+        function toggleExpand(button) {
+            const message = button.closest('.variant-message');
+            const content = message.querySelector('.variant-content');
+            const isExpanded = message.classList.contains('expanded');
+
+            if (isExpanded) {
+                message.classList.remove('expanded');
+                content.style.webkitLineClamp = '4';
+                button.textContent = 'Развернуть';
             } else {
-                showToast('Обратная связь принята', 'Мы учтем ваш отзыв для улучшения качества ответов', 'info');
+                message.classList.add('expanded');
+                content.style.webkitLineClamp = 'unset';
+                button.textContent = 'Свернуть';
+            }
+        }
+
+        // Обновленная функция handleFeedback
+        window.handleFeedback = async function (type) {
+            if (currentTicketIndex === null) {
+                showToast('Ошибка', 'Сначала выберите обращение', 'info');
+                return;
+            }
+
+            if (!currentSelectedAnswer) {
+                showToast('Внимание', 'Пожалуйста, выберите ответ для оценки', 'info');
+                return;
+            }
+
+            const ticket = validationTickets[currentTicketIndex];
+            const isHelpful = type === 'helpful';
+
+            try {
+                // Подготавливаем данные для отправки
+                const feedbackData = {
+                    userMessage: ticket.text,
+                    selectedAnswer: currentSelectedAnswer.type, // "db_original", "ai_refined", etc.
+                    answerText: currentSelectedAnswer.content,
+                    isHelpful: isHelpful,
+                    sourceRow: currentSelectedAnswer.sourceRow || null,
+                    similarity: currentSelectedAnswer.similarity || 0
+                };
+
+                console.log('📤 Отправляем обратную связь:', feedbackData);
+
+                // Отправляем обратную связь на сервер ASP.NET
+                const response = await fetch('/api/feedback', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(feedbackData)
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, details: ${errorText}`);
+                }
+
+                const result = await response.json();
+
+                if (isHelpful) {
+                    showToast('Спасибо! 👍', 'Ваша оценка поможет улучшить систему', 'success');
+                } else {
+                    showToast('Спасибо за отзыв! 👎', 'Мы учтем ваш отзыв для улучшения качества ответов', 'info');
+                }
+
+                console.log('✅ Обратная связь сохранена:', result);
+
+            } catch (error) {
+                console.error('❌ Ошибка отправки обратной связи:', error);
+                showToast('Ошибка', 'Не удалось отправить обратную связь: ' + error.message, 'error');
             }
         };
 
